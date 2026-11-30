@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Hiresense Handoff API
-  version: "1.5.1"
+  version: "1.6.0"
   license:
     name: Proprietary
     url: https://hiresense-api.dc-forte.com
@@ -59,7 +59,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/CreateHandoffResponse" }
         "400":
-          description: A required field is missing, or returnUrl is invalid (not https, or not on a host you've registered with us)
+          description: A required field is missing, returnUrl is invalid (not https, or not on a host you've registered with us), or expiresInDays is outside 1–30
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResponse" }
@@ -476,7 +476,17 @@ paths:
         "302":
           description: Candidate is redirected into the live interview.
         "404":
-          description: Link has expired or the token is unrecognized.
+          description: >
+            The token is unrecognized, including a link replaced by a later
+            resend. Body `error` is `not_found`.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/JSONErrorResponse" }
+        "410":
+          description: >
+            The link has expired (14 days after creation). Call
+            /internal/handoff again for this candidate and job to send a fresh
+            link. Body `error` is `expired`.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/JSONErrorResponse" }
@@ -516,7 +526,17 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/HandoffOpenResponse" }
         "404":
-          description: Link has expired or the token is unrecognized.
+          description: >
+            The token is unrecognized, including a link replaced by a later
+            resend. Body `error` is `not_found`.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/JSONErrorResponse" }
+        "410":
+          description: >
+            The link has expired (14 days after creation). Call
+            /internal/handoff again for this candidate and job to send a fresh
+            link. Body `error` is `expired`.
           content:
             application/json:
               schema: { $ref: "#/components/schemas/JSONErrorResponse" }
@@ -860,6 +880,15 @@ components:
             https URL on a domain you've told us about in advance — an
             unregistered domain is rejected. Leave it out (or send an empty
             string) to skip the button.
+        expiresInDays:
+          type: integer
+          minimum: 1
+          maximum: 30
+          description: >
+            Optional. How many days the returned interviewUrl stays valid.
+            Leave it out for the default of 14 days. A value outside 1–30,
+            including 0, is rejected with 400. A resend sets its own expiry
+            from the value on that call; it does not inherit the earlier one.
     CreateHandoffResponse:
       type: object
       properties:
@@ -868,10 +897,12 @@ components:
           format: uri
           description: >
             The link to send your candidate. Works once the candidate opens
-            it, and again on re-opens, until it expires 7 days after
-            creation. If it's lost, there's no way to recover it — just call
-            this endpoint again for the same candidate/job pair to get a new
-            one.
+            it, and again on re-opens, until it expires 14 days after
+            creation unless the request set expiresInDays (a fixed 7 days
+            before v1.6.0; links created earlier keep their original expiry). If it's lost, there's no way to recover it —
+            just call this endpoint again for the same candidate/job pair to
+            get a new one. A new link replaces the previous one, which then
+            stops working.
         isResend:
           type: boolean
           description: True if this call reused an existing session for this candidate/job pair rather than starting a new one.

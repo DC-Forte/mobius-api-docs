@@ -78,7 +78,8 @@ token identifies you as is whose data you create and read.
   "parsedJd": { "title": "Senior Backend Engineer", "required_skills": ["Go", "PostgreSQL"] },
   "profile": { "any": "candidate profile JSON you want carried into the interview context" },
   "isPractice": false,
-  "returnUrl": "https://your-registered-domain.example.com/candidates/42"
+  "returnUrl": "https://your-registered-domain.example.com/candidates/42",
+  "expiresInDays": 7
 }
 ```
 
@@ -115,6 +116,12 @@ use its own `externalJobId`**, distinct from the real interview's: a session is 
 (or the reverse) returns `409`. `returnUrl` is optional — see "Returning the candidate
 to your app" below; omit it and no return button is shown.
 
+`expiresInDays` is optional — how many days this `interviewUrl` stays valid, a whole number
+from `1` to `30`. Omit it and the link lasts 14 days. Anything outside 1–30 (including `0`)
+returns `400`. It applies to the link this call creates; a resend sets its own expiry from
+the value you send on that call (or the 14-day default if you omit it), it does not inherit
+the earlier one.
+
 **Response `200`:**
 
 ```json
@@ -122,8 +129,11 @@ to your app" below; omit it and no return button is shown.
 ```
 
 `interviewUrl` is a single-use-until-expiry, channel-agnostic link — safe to drop into an
-in-app message, WhatsApp, or email as-is. It expires 7 days after creation. There's no way to
-recover a lost URL — call the endpoint again to mint a new one for the same candidate/job.
+in-app message, WhatsApp, or email as-is. It expires 14 days after creation unless you set
+`expiresInDays` (it was a fixed 7 days before v1.6.0; links created earlier keep their original
+expiry). There's no way to recover a lost URL —
+call the endpoint again to mint a new one for the same candidate/job. A new `interviewUrl` replaces
+the previous one: once you resend, the older link stops working (`404`).
 
 **Resending / re-triggering:** calling this endpoint again for the same
 `externalCandidateId`+`externalJobId` pair is a resend, not a new session — you get a fresh
@@ -132,7 +142,8 @@ the first link), `isResend: true`, and an incremented `resendCount`. After 3 res
 6-hour window, the endpoint returns `500` with body `{"error": "resend cooldown active, try
 again later"}` until the window passes — back off and retry later rather than looping.
 
-**Errors:** `400` invalid/missing fields (or an invalid `returnUrl`, see below), `500` internal
+**Errors:** `400` invalid/missing fields (or an invalid `returnUrl` or `expiresInDays`, see
+below), `500` internal
 error or the resend cooldown above — body is `{"error": "<message>"}`.
 
 ### Returning the candidate to your app
@@ -154,7 +165,11 @@ navigates back to your app once they're done. Requirements:
 Nothing for you to call — `interviewUrl` (`GET /handoff/{token}`) is opened directly by the
 candidate's browser, from whichever channel you delivered it through. First open: creates the
 session and puts the candidate into the interview. Re-open (same link, before expiry): resumes
-the same session rather than starting a new one. Expired or unknown link → `404`.
+the same session rather than starting a new one.
+
+An expired link returns **`410`** with body `{"error": "expired"}` — call `POST /internal/handoff`
+again for that candidate/job to send a fresh link. An unrecognized link returns `404` with
+`{"error": "not_found"}`; that includes a link you replaced by resending.
 
 ## Embedding on your own frontend (headless)
 
@@ -188,7 +203,8 @@ Call this from your frontend via a normal cross-origin `fetch`/XHR — CORS is a
 your registered frontend origin (see "Before going live" below, same one-time registration as
 the webhook URL / `returnUrl` host). Same first-open-vs-reopen semantics as the hosted
 `GET /handoff/{token}`: first call creates the guest session + interview, a repeat call (same
-link, before expiry) resumes it.
+link, before expiry) resumes it. Same error codes too: `410` expired, `404` unrecognized or
+replaced by a resend.
 
 **Response `200`:**
 

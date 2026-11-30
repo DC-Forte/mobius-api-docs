@@ -9,6 +9,28 @@ All notable changes to the Mobius-facing handoff API ([openapi/mobius-handoff-v1
 [guide.md](guide.md)) are recorded here. Versions follow the OpenAPI spec's own
 `info.version`.
 
+## 1.6.0 — 2026-11-30
+
+### Added
+
+- `expiresInDays` on `POST /internal/handoff` (optional, integer 1–30): set how long this
+  `interviewUrl` stays valid. Omit it for the 14-day default. A value outside 1–30, including
+  `0`, returns `400`. A resend takes its expiry from that call's own value, not the earlier one.
+
+### Changed
+
+- **Handoff links now last 14 days, up from 7.** `interviewUrl` from `POST /internal/handoff`
+  expires 14 days after creation. Links created before this release keep their original expiry.
+- **An expired link now returns `410` with `{"error": "expired"}`** from `GET /handoff/{token}` and
+  `POST /handoff/{token}/open`. It was `404 not_found`, the same as an unrecognized link. An
+  unrecognized link still returns `404`. If you branch on the status code, handle `410` as "send
+  this candidate a fresh link" (call `POST /internal/handoff` again for the same
+  `externalCandidateId` + `externalJobId`).
+
+### Documented
+
+- A resend replaces the previous `interviewUrl`: the older link stops working and returns `404`.
+
 ## Unreleased — recruiter report v3 (released on staging 2026-11-28, not yet on production)
 
 ### Added
