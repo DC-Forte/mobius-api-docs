@@ -165,7 +165,7 @@ Everything else (`hiring_recommendation`, `candidate_strengths`, the rest of
   "qualification_match": {
     "categories": [
       { "category": "Skills match", "score": 41.9, "level": null, "weight": 0.4, "status": "GAP",
-        "detail": "Must-have 4 of 8, 2 listed only, 2 related · Nice-to-have 1 of 4" },
+        "detail": "Must-have skills: 2 applied in experience, 2 listed, 2 related, 2 missing" },
       { "category": "Responsibility alignment", "score": 60.0, "level": null, "weight": 0.3, "status": "ACCEPTABLE",
         "detail": "4 of 5 core responsibilities evidenced, 2 similar" },
       { "category": "Experience match", "score": 50, "level": "ADJACENT", "weight": 0.2, "status": "ACCEPTABLE",

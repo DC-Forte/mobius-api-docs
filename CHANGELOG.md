@@ -59,6 +59,8 @@ All notable changes to the Mobius-facing handoff API ([openapi/mobius-handoff-v1
 - `total` is `matched + related + missing` for must-have skills, and `matched + missing`
   for nice-to-have skills.
 - `percentage` is now a credit percentage, not `matched / total`.
+- The Skills match category `detail` reads `Must-have skills: 6 applied in experience, 3 listed,
+  1 related, 3 missing`: must-have counts only, no percentage, zero parts left out.
 - New scoring rules (scores and fit bands can differ from a `"3.1"` report):
   - Weights are skills 40, experience 20, education 10, responsibilities 30 (were 40/30/15/15).
   - Skill credit: applied 1, listed 0.5, related 0.25 (must-have only).
