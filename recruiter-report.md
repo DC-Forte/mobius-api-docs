@@ -270,7 +270,8 @@ Hiresense computes every number. Display them; do not recompute them.
 - **Status pills** (`status`): Skills and Responsibilities from the score
   (75 and up `STRONG`, 50 to 74.9 `ACCEPTABLE`, under 50 `GAP`); Experience and
   Education from the level (`MATCH` is `STRONG`, `ADJACENT` is `ACCEPTABLE`,
-  `NO_MATCH` is `GAP`).
+  `NO_MATCH` is `GAP`). For those two rows the UI shows the level in words
+  ("Strong match", "Adjacent match", "No match") rather than the status.
 
 ## 6. What Mobius needs to do
 

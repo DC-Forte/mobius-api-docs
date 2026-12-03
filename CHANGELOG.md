@@ -61,6 +61,11 @@ All notable changes to the Mobius-facing handoff API ([openapi/mobius-handoff-v1
 - `percentage` is now a credit percentage, not `matched / total`.
 - The Skills match category `detail` reads `Must-have skills: 6 applied in experience, 3 listed,
   1 related, 3 missing`: must-have counts only, no percentage, zero parts left out.
+- For Experience match and Education match, show the `level` in words ("Strong match",
+  "Adjacent match", "No match"), not the `status` pill. `ADJACENT` is the 50 to 74 state that was
+  called "acceptable". `status` is unchanged (`ACCEPTABLE` for `ADJACENT`).
+- The Education `detail` names the field once (for example `B.E. Mechanical Engineering, exact
+  field`), not twice.
 - New scoring rules (scores and fit bands can differ from a `"3.1"` report):
   - Weights are skills 40, experience 20, education 10, responsibilities 30 (were 40/30/15/15).
   - Skill credit: applied 1, listed 0.5, related 0.25 (must-have only).
