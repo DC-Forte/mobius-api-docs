@@ -50,6 +50,11 @@ All notable changes to the Mobius-facing handoff API ([openapi/mobius-handoff-v1
     for the "Relevant experience" tile.
   - `responsibility_comparison[].match_level` now produces `SIMILAR` (the value was allowed
     before, but never produced).
+  - `risk_factors_gaps.hiring_risk_assessment` has three new strings, `performance_risk_qualifier`,
+    `team_impact_qualifier` and `project_risk_qualifier`: a 1 to 4 word rating such as `low` or
+    `high until trained`, shown after the row label with the existing sentence below it. Add them
+    to your v3 `HiringRiskAssessment`; Hiresense sends them once you confirm they are deployed on
+    staging.
 
 ### Changed
 

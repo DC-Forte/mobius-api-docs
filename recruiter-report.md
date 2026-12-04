@@ -209,7 +209,10 @@ Everything else (`hiring_recommendation`, `candidate_strengths`, the rest of
       "skill_development_required": [
         { "skill_area": "Commissioning of BMS", "priority": "HIGH", "training_method": "Course",
           "cost_estimate": "MEDIUM", "estimated_time_weeks": 8 }
-      ]
+      ],
+      "performance_risk": "...", "performance_risk_qualifier": "low",
+      "team_impact": "...", "team_impact_qualifier": "moderate",
+      "project_risk": "...", "project_risk_qualifier": "high until trained"
     }
   },
   "decision_framework": { "...": "unchanged" }
@@ -228,6 +231,7 @@ Everything else (`hiring_recommendation`, `candidate_strengths`, the rest of
 | `experience_background.experience_level.reason` | string | One sentence that starts with "Match:", "Adjacent:" or "No match:" |
 | `experience_background.profile.required_years` | number | Years the job requires; `0` when the job states none (then show no "required" line). Compare with `relevant_years` for the tile colour: meets or exceeds, short by up to 2 years, short by more than 2 |
 | `...hiring_risk_assessment.skill_development_required[]` | object | `skill_area`, `priority` (`HIGH`, `MEDIUM`, `LOW`), `training_method` (e.g. "Course", "On-the-job", "Mentoring"), `cost_estimate` (`LOW`, `MEDIUM`, `HIGH`), `estimated_time_weeks` (integer, may be absent). `[]` when no training is needed |
+| `...hiring_risk_assessment.performance_risk_qualifier`, `team_impact_qualifier`, `project_risk_qualifier` | string | A rating of 1 to 4 words in lower case, for example "low", "moderate" or "high until trained". Show it after the row label ("Performance risk: low") with the sentence in `performance_risk`, `team_impact` or `project_risk` below it. Free text, not an enum. The fourth risk row is "Project risk" |
 | `...candidate_background[].relevant` | boolean | Whether this domain counted toward `profile.relevant_years` |
 | `...responsibility_comparison[].match_level` | string | `DIRECT`, `SIMILAR`, `NONE` |
 
@@ -285,6 +289,9 @@ Hiresense computes every number. Display them; do not recompute them.
    the relevant experience tile).
 4. Add `required_years` to your v3 `ExperienceProfile` (staging already
    receives v3), then tell Hiresense when v3 is deployed on production.
+5. Add the three risk qualifiers to your v3 `HiringRiskAssessment` (below) and
+   show each after its row label. Hiresense starts sending them once you tell
+   us they are deployed on staging; until then they are not in the payload.
 
 Changed classes for `v3.py` (everything else is identical to `v2.py`):
 
@@ -323,6 +330,13 @@ class SkillsBlock(MobiusBaseModel):
 class ExperienceProfile(MobiusBaseModel):
     # the v2 fields, plus:
     required_years: float | None = Field(default=None, description="Years the job requires; 0 when it states none")
+
+
+class HiringRiskAssessment(MobiusBaseModel):
+    # the v2 fields, plus:
+    performance_risk_qualifier: str = Field(default="", description="1 to 4 words, e.g. low")
+    team_impact_qualifier:      str = Field(default="", description="1 to 4 words, e.g. moderate")
+    project_risk_qualifier:     str = Field(default="", description="1 to 4 words, e.g. high until trained")
 
 
 class ExperienceLevel(MobiusBaseModel):
